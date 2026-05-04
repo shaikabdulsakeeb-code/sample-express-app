@@ -29,7 +29,7 @@
     </table>
     <script>
         function getData(){
-            fetch("http://localhost:7777/getTickets").then((res)=>res.json()).then((data)=>{
+            fetch("/getTickets").then((res)=>res.json()).then((data)=>{
                 console.log(data)
                 genTableUi(data)
             })
@@ -68,7 +68,7 @@
          },3000)
          }
         function ticketcompleted(i){
-            fetch("http://localhost:7777/ticketcompleted",{
+            fetch("/ticketcompleted",{
                 method:"POST",
                 headers:{
                     "Content-Type":"application/json"
@@ -79,7 +79,7 @@
             .then((data)=>getData())
         }
         function delticket(i){
-            fetch("http://localhost:7777/deleteticket",{
+            fetch("/deleteticket",{
                 method:"POST",
                 headers:{
                     "Content-Type":"application/json"
@@ -90,7 +90,7 @@
             .then((data)=>getData())
         }
         function editStage(i){
-            fetch("http://localhost:7777/updatestage",{
+            fetch("/updatestage",{
                 method:"POST",
                 headers:{
                     "Content-Type":"application/json"

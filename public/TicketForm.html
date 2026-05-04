@@ -27,7 +27,7 @@
         function addticket() {
             let  defaultstage="Start processing"
             let defaultstatus="Not Started"
-            fetch("http://localhost:7777/addticket", {
+            fetch("/addticket", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
