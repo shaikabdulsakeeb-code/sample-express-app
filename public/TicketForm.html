@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .tform {
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            gap: 10px;
+            width: 40%;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="form" class="tform">
+        <input type="text" placeholder="Enter the Type of problem" id="pt">
+        <textarea type="text" placeholder="Enter the Remarks" id="remark"></textarea>
+        <button onclick="addticket()">Submit this issue</button>
+        <h1 id="message"></h1>
+    </div>
+    <script>
+        function addticket() {
+            let  defaultstage="Start processing"
+            let defaultstatus="Not Started"
+            fetch("http://localhost:7777/addticket", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    problemType: document.getElementById("pt").value,
+                    remarks: document.getElementById("remark").value,
+                    stage: defaultstage,
+                    status: defaultstatus
+                })
+            })
+                .then((res) => res.json())
+                .then((data) => {
+                    document.getElementById("message").innerText = data.message
+                    document.getElementById("message").style.color = "green"
+                    document.getElementById("pt").value = ""
+                    document.getElementById("remark").value = ""
+                })
+
+        }
+        
+    </script>
+
+</body>
+
+</html>

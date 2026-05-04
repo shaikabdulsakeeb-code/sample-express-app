@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TodoList</title>
+</head>
+<body>
+    <input type="text" id="t1">
+    <button onclick="addtodo()">Add Todo</button>
+    <ul id="todos">
+
+    </ul>
+    <script>
+        function getTodos(){
+            fetch("http://localhost:7777/todos")
+            .then((res)=>res.json())
+            .then((data)=>{genTodosUI(data.todos)});
+        }
+        function genTodosUI(Todos){
+            // document.getElementById("todos").innerHTML=Todos.reduce((ui,todo)=>{
+            //     return ui+`<li>${todo}</li>`
+            // },`<li></li>`)
+            document.getElementById("todos").innerHTML=""
+
+            Todos.forEach((todo,i) => {
+                // console.log(i)
+                var ntd=`<li>${todo}<button onclick="deltodo(${i})">Delete</button></li>`;
+                document.getElementById("todos").innerHTML+=ntd;
+            });
+        }
+        
+        function addtodo(){
+            fetch("http://localhost:7777/todos",{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({newTodo:document.getElementById("t1").value})
+            })
+            .then((res)=>res.json())
+            .then((data)=>{
+                document.getElementById("t1").value=""
+                getTodos()
+            })
+        }
+        function deltodo(i){
+            fetch(`http://localhost:7777/todos/${i}`,{
+                method:"POST",
+                headers:{
+                    "Content-type":"application/json"
+                },
+                body:JSON.stringify({idx:i})
+            })
+            .then((res)=>res.json())
+            .then((data)=>getTodos())
+        }
+        getTodos()
+    </script>
+</body>
+</html>

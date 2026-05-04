@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .completed{
+            background-color:green;
+        }
+        .notcompleted{
+            background-color:red;
+        }
+        .pending{
+            background-color:orange;
+        }
+    </style>
+</head>
+<body>
+    <table border="2">
+        <thead>
+            <th>Problem Type</th>
+            <th>Remarks</th>
+            <th>Update</th>
+            <th>Status</th>
+            <th>Delete The ticket</th>
+        </thead>
+        <tbody id="tb"></tbody>
+    </table>
+    <script>
+        function getData(){
+            fetch("http://localhost:7777/getTickets").then((res)=>res.json()).then((data)=>{
+                console.log(data)
+                genTableUi(data)
+            })
+        }
+        function genTableUi(Tickets){
+            // console.log(Tickets)
+            document.getElementById("tb").innerHTML=""
+            Tickets.forEach((ticket,i) => {
+
+                if(ticket.stage=="Processing..."){
+                    let ntr=`<tr>
+                    <td>${ticket.problemType}</td>
+                    <td>${ticket.remarks}</td>
+                    <td>${ticket.stage}<button onclick="ticketcompleted(${i})">Completed</button></td>
+                    <td class=${ticket.status=="Completed"?"completed":"pending"}>${ticket.status}</td>
+                    <td><button onclick="delticket(${i})">Delete</button></td>
+                    </tr>`
+                    document.getElementById("tb").innerHTML+=ntr
+                com(i)
+                }
+                else{
+                let ntr=`<tr>
+                    <td>${ticket.problemType}</td>
+                    <td>${ticket.remarks}</td>
+                    <td  ondblclick=${ticket.stage=="Start processing"?"editStage(" + i + ")":""}>${ticket.stage}</td>
+                    <td class=${ticket.status=="Completed"?"completed":"notcompleted"}>${ticket.status}</td>
+                    <td><button onclick="delticket(${i})">Delete</button></td>
+                    </tr>`
+                document.getElementById("tb").innerHTML+=ntr
+                }
+            });
+        }
+         function com(i){
+           setTimeout(()=>{
+            ticketcompleted(i)
+         },3000)
+         }
+        function ticketcompleted(i){
+            fetch("http://localhost:7777/ticketcompleted",{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({index:i})
+            })
+            .then((res)=>res.json())
+            .then((data)=>getData())
+        }
+        function delticket(i){
+            fetch("http://localhost:7777/deleteticket",{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({index:i})
+            })
+            .then((res)=>res.json())
+            .then((data)=>getData())
+        }
+        function editStage(i){
+            fetch("http://localhost:7777/updatestage",{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({index:i})
+            })
+            .then((res)=>res.json())
+            .then((data)=>getData())
+        }
+        getData()
+    </script>
+</body>
+</html>
