@@ -1,71 +1,77 @@
-const express = require('express');
-const path = require('path');
-const fs = require('fs');
-const app = express();
-const PORT = process.env.PORT || 3000;
-const DATA_FILE = path.join(__dirname, 'data.json');
-
-// Middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Helper to read data
-const readData = () => {
-  if (!fs.existsSync(DATA_FILE)) return [];
-  const data = fs.readFileSync(DATA_FILE, 'utf8');
-  return JSON.parse(data || '[]');
-};
-
-// Helper to write data
-const writeData = (data) => {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
-};
-
-// API Routes
-app.get('/api/items', (req, res) => {
-  res.json(readData());
+var express = require("express");
+var app = express();
+var bodyParser = require("body-parser")
+var fs = require("fs")
+app.use(bodyParser.urlencoded())
+app.use(bodyParser.json())
+app.listen(7777, () => {
+    console.log("Server connected and running on port 7777")
 });
-
-app.get('/api/items/:id', (req, res) => {
-  const items = readData();
-  const item = items.find(i => i.id === parseInt(req.params.id));
-  if (!item) return res.status(404).send('Item not found');
-  res.json(item);
-});
-
-app.post('/api/items', (req, res) => {
-  const items = readData();
-  const newItem = {
-    id: items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1,
-    name: req.body.name,
-    description: req.body.description
-  };
-  items.push(newItem);
-  writeData(items);
-  res.status(201).json(newItem);
-});
-
-app.put('/api/items/:id', (req, res) => {
-  const items = readData();
-  const index = items.findIndex(i => i.id === parseInt(req.params.id));
-  if (index === -1) return res.status(404).send('Item not found');
-  
-  items[index] = { ...items[index], ...req.body };
-  writeData(items);
-  res.json(items[index]);
-});
-
-app.delete('/api/items/:id', (req, res) => {
-  let items = readData();
-  const itemToDelete = items.find(i => i.id === parseInt(req.params.id));
-  if (!itemToDelete) return res.status(404).send('Item not found');
-  
-  items = items.filter(i => i.id !== parseInt(req.params.id));
-  writeData(items);
-  res.json(itemToDelete);
-});
-
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+app.use(express.static("public"));
+app.get("/add/:x/:y", (req, res) => {
+    res.send((+req.params.x) + (+req.params.y))
+})
+function readData() {
+    let data = fs.readFileSync("db.json", "utf-8");
+    // console.log(data)
+    return JSON.parse(data);
+}
+function writeData(data) {
+    fs.writeFileSync("db.json", JSON.stringify(data))
+}
+app.post("/todos", (req, res) => {
+    var newTodo = req.body.newTodo;
+    let data = readData()
+    data.todos.push(newTodo)
+    writeData(data)
+    res.send({ msg: "New todo added" })
+})
+app.get("/todos", (req, res) => {
+    var data = readData()
+    res.send(data)
+})
+app.post("/todos/:i", (req, res) => {
+    var idx = +req.params.i;
+    let data = readData()
+    data.todos.splice(idx, 1);
+    writeData(data)
+    res.send({message:"Todo deleted"})
+})
+//ticket app code
+app.get("/",(req,res)=>{
+    res.sendFile(__dirname+"/public/TicketForm.html")
+})
+app.post("/addticket",(req,res)=>{
+    let newticket=req.body;
+    let data=readData()
+    data.Tickets.push(newticket)
+    writeData(data)
+    res.send({message:"Ticket added"})
+})
+app.get("/getTickets",(req,res)=>{
+    let data=readData()
+    res.send(data.Tickets)
+})
+app.post("/deleteticket",(req,res)=>{
+     let idx=req.body.index;
+    let data=readData() 
+    data.Tickets.splice(idx,1);
+    writeData(data)
+    res.send({message:"Ticket deleted"})
+})
+app.post("/updatestage",(req,res)=>{
+    let idx=req.body.index;
+    let data=readData() 
+    data.Tickets[idx].stage="Processing...";
+    data.Tickets[idx].status="Pending";
+    writeData(data)
+    res.send({message:"Stage updated"})
+})
+app.post("/ticketcompleted",(req,res)=>{
+    let idx=req.body.index;
+    let data=readData() 
+    data.Tickets[idx].stage="Resolved";
+    data.Tickets[idx].status="Completed";
+    writeData(data)
+    res.send({message:"Ticket Completed"})
+})
